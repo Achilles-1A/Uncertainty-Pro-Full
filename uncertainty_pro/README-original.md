@@ -1,0 +1,24 @@
+# Uncertainty Pro
+    #### Description:
+    **Uncertainty Pro** is a focused command-line Python program that helps you propagate measurement uncertainties through the four basic arithmetic operations. The tool accepts user-friendly measurement strings such as **10.5 +/- 0.2** or **5.0 ± 0.1**, applies first-order uncertainty propagation assuming independent errors, and returns both a raw numeric result and a neatly formatted value with uncertainty rounded to sensible significant figures. The program is intended for engineering and lab contexts where you want a quick testable calculation that respects common scientific reporting conventions.
+
+    The program is implemented with three functions that are easy to unit-test and one *main()* that handles input and output. The function ***parse_input(measurements: str) -> tuple[float, float]*** takes a measurement string and returns a (*value*, *uncertainty*) pair as floats. The parser accepts optional signs, leading-dot decimals like **.5**, and scientific notation such as **1e3**, and recognizes either **+/-** or the **±** symbol. It also includes a fallback that acceps two space separated digits like **4.5 0.2**. If the input cannot be parsed or the uncertainty is negative, the function raises a ***ValueError*** so users can respond appropriately.
+
+    The core computational function is **propagate_operation(a_val, a_err, b_val, b_err, op) -> tuple[float, float]**. For addition and subtraction, the propagated uncertainty is the square root of the sum of the squares of the component uncertainties. For multiplication and division the function uses first-order Taylor approximation to produce absolute uncertainties using the expressions that avoid dividing zero in intermediate steps. Division by zero raises a ***ZeroDivisionError***, and unsupported operators raise a ***ValueError***. The function returns raw numeric floats for the value and its uncertainty.
+
+    The last function whose purpose is to present is **format_result(value: float, error: float, sig_figs=None) -> str**. By default, the function applies the common lab convention of reporting the uncertainty to one significant figure, except when the first digit of the unrounded uncertainty is 1, in which case two significant figures are used. The function rounds the uncertainty to the requested number of significant figures (or uses the automatic convention) and rounds the value to the same decimal place so the printed digits align. An optional **sig_figs** argument allows the user to force a specific number of significant figures. If a negative uncertainty or invalid **sig_figs** is provided **format_result** raises a ***ValueError***.
+
+    You can run the program interactively or via command-line options. In interactive mode, the program prompts for the two measurement strings and the operator, then optionally asks how many significant figures the user prefers for the reported uncertainty. In Command Line Interface mode, you can provide *--a*, *--b*, *--op*, and an optional *--sig* flag to script calculations. A typical CLI invocation looks like this:
+
+    python project.py --a "10.5 +/- 0.2" --b "2.0 +/- 0.1" --op "*"
+
+    A typical interactive session produces user-readable output containing a raw numeric result and a formatted presentation. The formatted output uses fixed-point notation to keep value and error aligned. For very large or very small values, the user can type in with scientific-notation formatting.
+
+    Unit tests are provided with *pytest*. The tests check parsing behavior for all supported input formats, verify the propagation formulas for addition, subtraction, multiplication, and division (including division-by-zero), and assert the formatting rules for a range of magnitudes and edge cases. To run the tests locally, install *pytest* and then run:
+
+    pytest -q
+
+    The package only uses standard Python libraries at runtime, so the normal Python environment is sufficient for execution. For reproducible results and Command line checks, the program is intentionally split so *main()* handles all input and output while **parse_input()**, **propagate_operation()**, and **format_result** are pure functions that are straightforward to import and test.
+
+    A few design decisions and limitations are worth noting. The tool assumes independent uncertainties and a first-order (linear) propagation approximation. Both assumptions are appropriate when uncertainties are small relative to their values but will underestimate effects when uncertainties are large or variables are correlated. The program reports uncertainties in fixed-point format by default; adding scientific-notation output for extreme magnitudes is an easy possible extension. Future improvements might include support for covariance matrices, batch processing from CSV files, and an option to output JSON or CSV for integration into data pipelines.
+    TODO
